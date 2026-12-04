@@ -1,0 +1,27 @@
+[Unit]
+Description=Legal Slack Intake App
+Documentation=file:///opt/legal-slack-app/current/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=legal-slack-app
+Group=legal-slack-app
+WorkingDirectory=/opt/legal-slack-app/current
+Environment=NODE_ENV=production
+Environment=LOG_LEVEL=info
+Environment=SQLITE_DB_PATH=/var/lib/legal-slack-app/legal-slack-app.sqlite
+ExecStart=/usr/bin/env bash -lc 'set -a; . /etc/legal-slack-app/bws.env; set +a; bws run --shell /bin/bash -- "node dist/src/index.js"'
+ExecStop=/bin/kill -s SIGTERM $MAINPID
+Restart=always
+RestartSec=10
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/lib/legal-slack-app /var/log/legal-slack-app
+
+[Install]
+WantedBy=multi-user.target
